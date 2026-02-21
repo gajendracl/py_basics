@@ -1,4 +1,4 @@
-total_profit = 0
+profits = []
 for i in range(3):
     print(f"\nTrade {i + 1}")
     buy_price = float(input("Enter buy price: "))
@@ -21,15 +21,22 @@ for i in range(3):
         print("Loss occurred")
     else:
         print("No profit no loss")
-    total_profit += profit
-
-print("\nSummary")
-print(f"Total Profit: {total_profit:.2f}")
-
-if total_profit > 0:
-        print("Overall Profit")
-elif total_profit < 0:
-    print("Overall Loss")
-else:
-    print("Break Even")
     
+    profits.append(profit)
+
+if len(profits) == 0:
+    print("\nNo valid trades entered.")
+else:
+    total = sum(profits)
+    print(f"\nSummary")
+    print(f"\nTotal : {total:.2f}")
+    print(f"\nBest Trade :  {max(profits)}")
+    print(f"\nWorst Trade :  {min(profits)}")
+
+    if total > 0:
+            print(f"\nOverall Profit")
+    elif total < 0:
+        print(f"\nOverall Loss")
+    else:
+        print(f"\nBreak Even")
+        
