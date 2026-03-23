@@ -1,6 +1,15 @@
 import json
 import os
 from trade_utils import calculate_profit, print_trade_summary
+from analytics import (
+    extract_profits,
+    get_profitable_trades,
+    get_losing_trades,
+    calculate_total,
+    calculate_win_rate,
+    average_profit,
+    risk_reward_ratio
+)
 
 def main():
     trades = []
@@ -56,22 +65,38 @@ def main():
             print(f"Profit: {t['profit']:.2f}")
             print(f"Percentage: {t['percentage']:.2f}%")
         
-        overall_trades = [ trade['profit'] for trade in loaded_trades ]
-        profits = [ trade['profit'] for trade in loaded_trades if trade['profit'] > 0 ]
-        losses = [ trade['profit'] for trade in loaded_trades if trade['profit'] < 0 ]
-        labels_pl = [ "P" if trade['profit'] > 0 else "L" for trade in loaded_trades]
+        all_trades = extract_profits(loaded_trades)
+        profits = get_profitable_trades(loaded_trades)
+        losses = get_losing_trades(loaded_trades)
+        labels_pl = [ "P" if t['profit'] > 0 else "L" for t in loaded_trades]
+        
+        total = calculate_total(loaded_trades)
+        win_rate = calculate_win_rate(loaded_trades)
+        avg_profit = average_profit(all_trades)
+        avg_win = average_profit(profits)
+        avg_loss = average_profit(losses)
+        rr_ratio = risk_reward_ratio(profits, losses)
 
-        total = sum(trade["profit"] for trade in loaded_trades)
+        best = max(profits) if profits else 0.0
+        least = min(losses) if losses else 0.0
 
-        print(f"All trades : {overall_trades}")
+        print(f"\nAll trades : {all_trades}")
         print(f"Profit Trades : {profits}")
-        print(f"Loss Trades: {loss}")
+        print(f"Loss Trades: {losses}")
         print(f"Labels: P -> Profit , L -> Loss : {labels_pl}")
             
         print(f"\nSummary")
         print(f"\nTotal : {total:.2f}")
-        print(f"\nBest Trade :  {max(trade['profit'] for trade in loaded_trades):.2f}")
-        print(f"\nWorst Trade :  {min(trade['profit'] for trade in loaded_trades):.2f}")
+        print(f"\nBest Trade :  {best:.2f}")
+        print(f"\nWorst Trade :  {least:.2f}")
+
+        print(f"\nAdvanced Metrics")
+        print(f"Win Rate : {win_rate:.2f}")
+        print(f"Average Profit: {avg_profit:.2f}")
+        print(f"Average Losing Trade: {avg_loss:.2f}")
+        print(f"Average Winning Trade: {avg_win:.2f}")
+        print(f"risk and reward ratio : {rr_ratio:.2f}")
+        
 
         if total > 0:
             print(f"\nOverall Profit")
@@ -79,20 +104,7 @@ def main():
             print(f"\nOverall Loss")
         else:
             print(f"\nBreak Even")
-        
-        win_rate = (len(profits) / len(loaded_trades)) * 100
-        print(f"Win Rate: {win_rate:.2f}%")
 
-        avg_profit = sum(overall_trades) / len(overall_trades)
-        print(f"Average Profit: {avg_profit:.2f}")
-
-        if profits:
-            avg_win = sum(profits) / len(profits)
-            print(f"Average Winning Trade: {avg_win:.2f}")
-        
-        if losses:
-            avg_loss = sum(losses) / len(losses)
-            print(f"Average Losing Trade: {avg_loss:.2f}")
 
 if __name__ == "__main__":
     main()
